@@ -34,7 +34,7 @@ import java.util.OptionalInt;
  */
 public class Label extends Component implements WrappingComponent {
 	public Label(Text text) {
-		this.text = text;
+		this.text = Objects.requireNonNull(text, "Text cannot be null for label");
 		this.dynamic = null;
 	}
 	public Label(State<? extends Text> text) {
@@ -83,7 +83,7 @@ public class Label extends Component implements WrappingComponent {
 	@Override
 	public List<Component> build() {
 		if (this.dynamic != null) {
-			this.text = this.dynamic.acquire(this);
+			this.text = Objects.requireNonNull(this.dynamic.acquire(this), "Text cannot be null for dynamic label");
 		}
 		return Collections.emptyList();
 	}

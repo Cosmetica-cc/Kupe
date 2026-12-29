@@ -48,7 +48,7 @@ public class TextBox extends MinecraftBuiltinComponent implements Input {
 	 * @param maxLength the maximum number of characters that can be entered into this box.
 	 */
 	public TextBox(Text placeholder, State<String> value, boolean editable, int maxLength) {
-		this.placeholder = placeholder;
+		this.placeholder = Objects.requireNonNull(placeholder, "Placeholder cannot be null for text box");
 		this.value = value;
 		this.editable = editable;
 		this.maxLength = maxLength;
