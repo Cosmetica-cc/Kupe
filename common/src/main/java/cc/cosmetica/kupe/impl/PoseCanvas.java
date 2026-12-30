@@ -64,7 +64,15 @@ public class PoseCanvas implements Canvas, ModernCanvas {
 		// set up scissor stack
 		this.scissorStack = new ScissorStack();
 		this.fastScissor = false;
+//		if ((tickDeltaCum += tickDelta) >= 20) {
+//			tickDeltaCum = 0;
+//			System.out.println("POSE Canvas");
+//			log = true;
+//		}
 	}
+
+//	static float tickDeltaCum = 0;
+//	boolean log;
 
 	final GuiGraphicsExtractor graphics;
 	private final Matrix3x2fStack stack;
@@ -465,6 +473,7 @@ public class PoseCanvas implements Canvas, ModernCanvas {
 		((GuiGraphicsAccessor) this.graphics).setMouseX(mouseX);
 		((GuiGraphicsAccessor) this.graphics).setMouseY(mouseY);
 		component.extractRenderState(this.graphics);
+//		if (log) System.out.println(">  " + this.graphics.containsPointInScissor(mouseX, mouseY));
 		((GuiGraphicsAccessor) this.graphics).setMouseX(priorMouseX);
 		((GuiGraphicsAccessor) this.graphics).setMouseY(priorMouseY);
 
