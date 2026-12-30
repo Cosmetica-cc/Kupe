@@ -459,7 +459,15 @@ public class PoseCanvas implements Canvas, ModernCanvas {
 //		if (stack.prevNode != null) {
 //			mouseY += (int)stack.scrollY;
 //		}
+
+		int priorMouseX = this.graphics.mouseX();
+		int priorMouseY = this.graphics.mouseY();
+		((GuiGraphicsAccessor) this.graphics).setMouseX(mouseX);
+		((GuiGraphicsAccessor) this.graphics).setMouseY(mouseY);
 		component.extractRenderState(this.graphics);
+		((GuiGraphicsAccessor) this.graphics).setMouseX(priorMouseX);
+		((GuiGraphicsAccessor) this.graphics).setMouseY(priorMouseY);
+
 		if (rect.isPresent()) {
 			this.graphics.disableScissor();
 		}
