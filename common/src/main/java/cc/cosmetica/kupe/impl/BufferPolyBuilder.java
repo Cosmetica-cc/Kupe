@@ -20,14 +20,14 @@ import cc.cosmetica.kupe.api.PolyBuilder;
 import cc.cosmetica.kupe.mixin.GuiGraphicsAccessor;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import net.minecraft.client.renderer.state.gui.GuiRenderState;
-import net.minecraft.client.renderer.RenderPipelines;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix3x2f;
@@ -242,13 +242,9 @@ public class BufferPolyBuilder implements PolyBuilder {
 		}
 
 		@Override
-		public RenderPipeline pipeline() {
-			// FIXME handle colour-lightmap.
-			// TODO check if texture-lightmap is correct
-			if (this.lightmap && this.texture) {
-				return RenderPipelines.TEXT_SEE_THROUGH;
-			}
-			return this.texture ? RenderPipelines.GUI_TEXTURED : RenderPipelines.GUI;
+		public GuiPipeline pipeline() {
+			// FIXME handle lightmap
+			return this.texture ? GuiPipeline.TEXTURED : GuiPipeline.DEFAULT;
 		}
 
 		@Override

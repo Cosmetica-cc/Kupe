@@ -32,7 +32,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.texture.TextureHandle;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.util.FormattedCharSequence;
 import org.jetbrains.annotations.Nullable;
@@ -93,14 +93,18 @@ public final class KupeScreen extends Screen {
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float tickDelta) {
+	public void extractBackground(GuiGraphicsExtractor graphics) {
 		if (this.defaultBackground) { // TODO better way to do this that also handles scrolling backgrounds
-			super.extractBackground(graphics, mouseX, mouseY, tickDelta);
+			super.extractBackground(graphics);
 		}
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float tickDelta) {
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		int mouseX = graphics.mouseX();
+		int mouseY = graphics.mouseY();
+		float tickDelta = graphics.partialTicks();
+
 		PoseCanvas canvas = new PoseCanvas(graphics, this.minecraft, this.context, tickDelta);
 		this.tree.render(canvas, mouseX, mouseY);
 
@@ -218,7 +222,7 @@ public final class KupeScreen extends Screen {
 		}
 
 		@Override
-		public AbstractTexture getTexture(ResourceKey location) {
+		public TextureHandle getTexture(ResourceKey location) {
 			assert KupeScreen.this.minecraft != null;
 			return KupeScreen.this.minecraft.getTextureManager().getTexture(location.toResourceLocation());
 		}

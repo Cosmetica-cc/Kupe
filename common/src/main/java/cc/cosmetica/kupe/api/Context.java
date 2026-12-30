@@ -18,7 +18,7 @@ package cc.cosmetica.kupe.api;
 
 import cc.cosmetica.kupe.api.maths.Dimensions;
 import cc.cosmetica.kupe.impl.LeavesSandbox;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.texture.TextureHandle;
 
 import java.io.IOException;
 import java.util.List;
@@ -50,7 +50,7 @@ public interface Context {
 	int getTextHeight(Text text, int maxWidth);
 
 	@LeavesSandbox
-	AbstractTexture getTexture(ResourceKey location);
+	TextureHandle getTexture(ResourceKey location);
 
 	/**
 	 * Get the dimensions of an image in the resource manager at the given location. This will purely read the headers,

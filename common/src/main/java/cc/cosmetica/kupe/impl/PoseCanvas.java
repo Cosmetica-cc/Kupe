@@ -28,6 +28,7 @@ import com.mojang.renderpearl.api.textures.GpuTextureView;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
@@ -352,7 +353,7 @@ public class PoseCanvas implements Canvas, ModernCanvas {
 				.transformMaxBounds(transform);
 
 		graphics.getGuiRenderState().addGuiElement(new ColoredRectangleRenderState(
-				RenderPipelines.gui(),
+				GuiPipeline.DEFAULT,
 				TextureSetup.noTexture(),
 				transform,
 				x0, y0,
@@ -382,7 +383,7 @@ public class PoseCanvas implements Canvas, ModernCanvas {
 				.transformMaxBounds(transform);
 
 		graphics.getGuiRenderState().addGuiElement(new BlitRenderState(
-				RenderPipelines.GUI_TEXTURED,
+				GuiPipeline.TEXTURED,
 				// TODO add filter mode configuration on Canvas in all Kupe minecraft versions
 				TextureSetup.singleTexture(this.texture, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST)),
 				transform,
@@ -458,7 +459,7 @@ public class PoseCanvas implements Canvas, ModernCanvas {
 //		if (stack.prevNode != null) {
 //			mouseY += (int)stack.scrollY;
 //		}
-		component.extractRenderState(this.graphics, mouseX, mouseY, this.tickDelta);
+		component.extractRenderState(this.graphics);
 		if (rect.isPresent()) {
 			this.graphics.disableScissor();
 		}

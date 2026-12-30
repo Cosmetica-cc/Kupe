@@ -92,13 +92,14 @@ public abstract class MinecraftBuiltinComponent extends Component {
 
 	@Override
 	public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-		KeyEvent e = new KeyEvent(scanCode, keyCode, modifiers);
+		// TODO switch to Event class system so we can pass repeat
+		KeyEvent e = new KeyEvent(scanCode, keyCode, modifiers, false);
 		return this.minecraftWidget.keyPressed(e);
 	}
 
 	@Override
 	public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
-		KeyEvent e = new KeyEvent(keyCode, scanCode, modifiers);
+		KeyEvent e = new KeyEvent(keyCode, scanCode, modifiers, false);
 		return this.minecraftWidget.keyReleased(e);
 	}
 
