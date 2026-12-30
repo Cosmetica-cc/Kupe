@@ -32,7 +32,7 @@ import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.gui.screens.inventory.tooltip.MenuTooltipPositioner;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.state.gui.BlitRenderState;
 import net.minecraft.client.renderer.state.gui.ColoredRectangleRenderState;
 import net.minecraft.client.renderer.state.gui.GuiRenderState;
@@ -101,7 +101,7 @@ public class PoseCanvas implements Canvas, ModernCanvas {
 
 	@Override
 	public void setTexture(ResourceKey texture) {
-		this.texture = this.minecraft.getTextureManager().getTexture(texture.toResourceLocation()).getTextureView();
+		this.texture = this.minecraft.getTextureManager().getTexture(texture.toResourceLocation()).textureView();
 	}
 
 	@Override
@@ -188,7 +188,7 @@ public class PoseCanvas implements Canvas, ModernCanvas {
 					// TODO is this correct position
 					new MenuTooltipPositioner(new ScreenRectangle(x, y, 1, 1)),
 					null,
-					false);
+					0);
 		}, x, y);
 	}
 
@@ -352,7 +352,7 @@ public class PoseCanvas implements Canvas, ModernCanvas {
 				.transformMaxBounds(transform);
 
 		graphics.getGuiRenderState().addGuiElement(new ColoredRectangleRenderState(
-				RenderPipelines.GUI,
+				RenderPipelines.gui(),
 				TextureSetup.noTexture(),
 				transform,
 				x0, y0,
