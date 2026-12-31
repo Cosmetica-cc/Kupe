@@ -105,11 +105,6 @@ public class PoseCanvas implements Canvas, ModernCanvas {
 		this.texture = this.minecraft.getTextureManager().getTexture(texture.toResourceLocation()).textureView();
 	}
 
-	private Matrix3x2f getScrollAndTransform(Matrix3x2f object) {
-		Matrix3x2f matrix = this.stack.get(new Matrix3x2f());
-		return matrix.translate(this.scissorStack.scrollX, this.scissorStack.scrollY);
-	}
-
 	@Override
 	public void useScissor(@Nullable Region region, boolean stack) {
 		// update region minecraft rendering engine is using and in the stack
@@ -340,7 +335,10 @@ public class PoseCanvas implements Canvas, ModernCanvas {
 			return;
 		}
 
-		Matrix3x2f transform = this.getScrollAndTransform(new Matrix3x2f());
+		Matrix3x2f transform = this.stack.get(new Matrix3x2f());
+
+		x0 += (int)this.scissorStack.scrollX;
+		y0 += (int)this.scissorStack.scrollY;
 
 		ScreenRectangle bounds = new ScreenRectangle(x0, y0, width, height)
 				.transformMaxBounds(transform);
@@ -370,7 +368,10 @@ public class PoseCanvas implements Canvas, ModernCanvas {
 			return;
 		}
 
-		Matrix3x2f transform = this.getScrollAndTransform(new Matrix3x2f());
+		x0 += (int)this.scissorStack.scrollX;
+		y0 += (int)this.scissorStack.scrollY;
+
+		Matrix3x2f transform = this.stack.get(new Matrix3x2f());
 
 		ScreenRectangle bounds = new ScreenRectangle(x0, y0, width, height)
 				.transformMaxBounds(transform);
@@ -399,7 +400,8 @@ public class PoseCanvas implements Canvas, ModernCanvas {
 			return NoOpPolybuilder.INSTANCE;
 		}
 
-		Matrix3x2f matrix = this.getScrollAndTransform(new Matrix3x2f());
+		Matrix3x2f matrix = this.stack.get(new Matrix3x2f());
+		matrix.translate(this.scissorStack.scrollX, this.scissorStack.scrollY);
 
 		return BufferPolyBuilder.create((GuiGraphicsAccessor) this.graphics, BufferPolyBuilder.Shape.QUADS, mode, this.texture, this.alpha, matrix, scissor);
 	}
@@ -411,7 +413,10 @@ public class PoseCanvas implements Canvas, ModernCanvas {
 			return NoOpPolybuilder.INSTANCE;
 		}
 
-		Matrix3x2f matrix = this.getScrollAndTransform(new Matrix3x2f());
+		Matrix3x2f matrix = this.stack.get(new Matrix3x2f());
+		if (this.scissorStack.hasActiveTranslation) {
+			matrix.translate(this.scissorStack.scrollX, this.scissorStack.scrollY);
+		}
 
 		return BufferPolyBuilder.create((GuiGraphicsAccessor) this.graphics, BufferPolyBuilder.Shape.TRIANGLES, mode, this.texture, this.alpha, matrix, scissor);
 	}
