@@ -34,6 +34,7 @@ Test mod code is in a fourth, `testmod` package.
 | 26.1  | 0.26.12-26.1  | Fabric, Neoforge |
 | 26.2  | 0.26.12-26.2  | Fabric, Neoforge |
 | 26.3  | 0.26.12-26.3  | Fabric, Neoforge |
+| 26.4  | 0.26.12-26.4.1  | Fabric, Neoforge |
 
 ## Setting Up
 
