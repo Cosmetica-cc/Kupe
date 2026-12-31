@@ -401,7 +401,7 @@ public class PoseCanvas implements Canvas, ModernCanvas {
 		}
 
 		Matrix3x2f matrix = this.stack.get(new Matrix3x2f());
-		matrix.translate(this.scissorStack.scrollX, this.scissorStack.scrollY);
+		matrix.translate((int)this.scissorStack.scrollX, (int)this.scissorStack.scrollY);
 
 		return BufferPolyBuilder.create((GuiGraphicsAccessor) this.graphics, BufferPolyBuilder.Shape.QUADS, mode, this.texture, this.alpha, matrix, scissor);
 	}
@@ -414,9 +414,7 @@ public class PoseCanvas implements Canvas, ModernCanvas {
 		}
 
 		Matrix3x2f matrix = this.stack.get(new Matrix3x2f());
-		if (this.scissorStack.hasActiveTranslation) {
-			matrix.translate(this.scissorStack.scrollX, this.scissorStack.scrollY);
-		}
+		matrix.translate((int)this.scissorStack.scrollX, (int)this.scissorStack.scrollY);
 
 		return BufferPolyBuilder.create((GuiGraphicsAccessor) this.graphics, BufferPolyBuilder.Shape.TRIANGLES, mode, this.texture, this.alpha, matrix, scissor);
 	}
