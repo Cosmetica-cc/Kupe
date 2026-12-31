@@ -249,11 +249,10 @@ class ComponentTree {
 			Node n = nodes.pop();
 			if (grey.contains(n)) {
 				// don't use component's inner scroll for drawing its own decorations
-				canvas.popTranslation();
+				// Test: pop scissor fully before instead of after decorate. we are done with this node and its children.
+				canvas.popScissor();
 				// draw decorations
 				n.decorate(canvas, mouseX, mouseY);
-				// pop scissor: we are done with this node and its children.
-				canvas.popScissor();
 				grey.remove(n);
 			} else if (n.childrenByZ.isEmpty()) {
 				// optimisation: do both all render operations for leaf nodes without touching stack
@@ -262,11 +261,10 @@ class ComponentTree {
 				canvas.pushScissor();
 				// render
 				n.render(canvas, mouseX, mouseY);// mouseX/mouseY adjusted for scroll by render()
-				canvas.popTranslation();
-				// decorate
-				n.decorate(canvas, mouseX, mouseY);
 				// pop scissors
 				canvas.popScissor();
+				// decorate
+				n.decorate(canvas, mouseX, mouseY);
 			} else {
 				// push scissors
 				canvas.pushScissor();

@@ -18,6 +18,7 @@ package cc.cosmetica.kupe.api;
 
 import cc.cosmetica.kupe.api.maths.Region;
 import cc.cosmetica.kupe.impl.LeavesSandbox;
+import net.minecraft.client.gui.components.AbstractWidget;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
@@ -168,5 +169,5 @@ public interface Canvas {
 	 * @param mouseY the y position of the mouse on the screen.
 	 */
 	@LeavesSandbox
-	void renderMinecraftComponent(net.minecraft.client.gui.components.Renderable component, int mouseX, int mouseY);
+	void renderMinecraftComponent(AbstractWidget component, int mouseX, int mouseY);
 }

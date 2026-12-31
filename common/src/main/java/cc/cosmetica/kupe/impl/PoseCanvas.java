@@ -29,11 +29,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.gui.screens.inventory.tooltip.MenuTooltipPositioner;
-import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.state.gui.BlitRenderState;
 import net.minecraft.client.renderer.state.gui.ColoredRectangleRenderState;
 import net.minecraft.client.renderer.state.gui.GuiRenderState;
@@ -64,15 +64,7 @@ public class PoseCanvas implements Canvas, ModernCanvas {
 		// set up scissor stack
 		this.scissorStack = new ScissorStack();
 		this.fastScissor = false;
-//		if ((tickDeltaCum += tickDelta) >= 20) {
-//			tickDeltaCum = 0;
-//			System.out.println("POSE Canvas");
-//			log = true;
-//		}
 	}
-
-//	static float tickDeltaCum = 0;
-//	boolean log;
 
 	final GuiGraphicsExtractor graphics;
 	private final Matrix3x2fStack stack;
@@ -173,7 +165,9 @@ public class PoseCanvas implements Canvas, ModernCanvas {
 	 */
 	public void renderFloating(RenderAction renderable, int x, int y) {
 		if (!this.floatingStackActive) {
-			renderable.renderAction(x, y);
+			renderable.renderAction(
+					(int)this.scissorStack.scrollX + x,
+					(int)this.scissorStack.scrollY + y);
 			return;
 		}
 
@@ -195,7 +189,7 @@ public class PoseCanvas implements Canvas, ModernCanvas {
 							.collect(Collectors.toList()),
 					x_, y_,
 					// TODO is this correct position
-					new MenuTooltipPositioner(new ScreenRectangle(x, y, 1, 1)),
+					new MenuTooltipPositioner(new ScreenRectangle(x_, y_, 1, 1)),
 					null,
 					0);
 		}, x, y);
@@ -209,8 +203,8 @@ public class PoseCanvas implements Canvas, ModernCanvas {
 	@Override
 	public void scroll(float amountX, float amountY) {
 		if (!this.scissorStack.hasActiveTranslation) {
-			this.stack.pushMatrix(); // SCROLL_PUSH
-			this.stack.translate(amountX, amountY);
+//			this.stack.pushMatrix(); // SCROLL_PUSH
+//			this.stack.translate(amountX, amountY);
 			this.scissorStack.scroll(amountX, amountY);
 		}
 	}
@@ -231,21 +225,7 @@ public class PoseCanvas implements Canvas, ModernCanvas {
 		this.scissorStack = new ScissorStack(this.scissorStack); // push
 	}
 
-	// pop the scissor translation. we don't scroll the component itself. Only its contents!
-	public void popTranslation() {
-		if (this.scissorStack.hasActiveTranslation) {
-			this.stack.popMatrix(); // SCROLL_POP
-		}
-
-		this.scissorStack.hasActiveTranslation = false;
-	}
-
 	public void popScissor() {
-		// in case i forger :skull:
-		this.popTranslation();
-		//if (this.scissorStack.hasActiveTranslation)
-		//	throw new IllegalStateException("Kupe Error: Did not pop scissor translation before scissor");
-
 		Region oldRegion = this.getScissor().orElse(null);
 		this.scissorStack = this.scissorStack.prevNode; // pop
 		Region newRegion = this.getScissor().orElse(null);
@@ -303,8 +283,8 @@ public class PoseCanvas implements Canvas, ModernCanvas {
 				font,
 				sequence,
 				new Matrix3x2f(this.stack),
-				x,
-				y,
+				x + (int)this.scissorStack.scrollX,
+				y + (int)this.scissorStack.scrollY,
 				colour,
 				0,
 				shadow,
@@ -357,6 +337,9 @@ public class PoseCanvas implements Canvas, ModernCanvas {
 
 		Matrix3x2f transform = this.stack.get(new Matrix3x2f());
 
+		x0 += (int)this.scissorStack.scrollX;
+		y0 += (int)this.scissorStack.scrollY;
+
 		ScreenRectangle bounds = new ScreenRectangle(x0, y0, width, height)
 				.transformMaxBounds(transform);
 
@@ -384,6 +367,9 @@ public class PoseCanvas implements Canvas, ModernCanvas {
 		if (scissor != null && (scissor.height() == 0 || scissor.width() == 0)) {
 			return;
 		}
+
+		x0 += (int)this.scissorStack.scrollX;
+		y0 += (int)this.scissorStack.scrollY;
 
 		Matrix3x2f transform = this.stack.get(new Matrix3x2f());
 
@@ -414,7 +400,10 @@ public class PoseCanvas implements Canvas, ModernCanvas {
 			return NoOpPolybuilder.INSTANCE;
 		}
 
-		return BufferPolyBuilder.create((GuiGraphicsAccessor) this.graphics, BufferPolyBuilder.Shape.QUADS, mode, this.texture, this.alpha, this.stack.get(new Matrix3x2f()), scissor);
+		Matrix3x2f matrix = this.stack.get(new Matrix3x2f());
+		matrix.translate(this.scissorStack.scrollX, this.scissorStack.scrollY);
+
+		return BufferPolyBuilder.create((GuiGraphicsAccessor) this.graphics, BufferPolyBuilder.Shape.QUADS, mode, this.texture, this.alpha, matrix, scissor);
 	}
 
 	@Override
@@ -424,7 +413,12 @@ public class PoseCanvas implements Canvas, ModernCanvas {
 			return NoOpPolybuilder.INSTANCE;
 		}
 
-		return BufferPolyBuilder.create((GuiGraphicsAccessor) this.graphics, BufferPolyBuilder.Shape.TRIANGLES, mode, this.texture, this.alpha, this.stack.get(new Matrix3x2f()), scissor);
+		Matrix3x2f matrix = this.stack.get(new Matrix3x2f());
+		if (this.scissorStack.hasActiveTranslation) {
+			matrix.translate(this.scissorStack.scrollX, this.scissorStack.scrollY);
+		}
+
+		return BufferPolyBuilder.create((GuiGraphicsAccessor) this.graphics, BufferPolyBuilder.Shape.TRIANGLES, mode, this.texture, this.alpha, matrix, scissor);
 	}
 
 	private static final Vector3f XP = new Vector3f(1, 0, 0);
@@ -446,6 +440,8 @@ public class PoseCanvas implements Canvas, ModernCanvas {
 
 		xRotation.conjugate();
 
+		// TODO does scroll not affect this currently?
+
 		// render
 		FakePlayerGuiRenderer.State state = new FakePlayerGuiRenderer.State(
 				renderer, player, extraScale, xRotation, zRotation, this.context, left, top, lookX, lookY,
@@ -456,26 +452,30 @@ public class PoseCanvas implements Canvas, ModernCanvas {
 	}
 
 	@Override
-	public void renderMinecraftComponent(net.minecraft.client.gui.components.Renderable component, int mouseX, int mouseY) {
+	public void renderMinecraftComponent(AbstractWidget component, int mouseX, int mouseY) {
 //		ScissorStack stack = this.scissorStack;
 		Optional<Region> rect = this.getScissor();
 		if (rect.isPresent()) {
 			Region region = rect.get();
 //			this.graphics.enableScissor(region.left(), region.top(), region.right(), region.bottom());
-			this.graphics.enableScissor(region.getX(), region.getY(), region.getEndX(), region.getEndY());
+			this.graphics.enableScissor(
+					region.getX() + (int)this.scissorStack.scrollX,
+					region.getY() + (int)this.scissorStack.scrollY,
+					region.getEndX() + (int)this.scissorStack.scrollX,
+					region.getEndY() + (int)this.scissorStack.scrollY);
 		}
 //		if (stack.prevNode != null) {
 //			mouseY += (int)stack.scrollY;
 //		}
 
-		int priorMouseX = this.graphics.mouseX();
-		int priorMouseY = this.graphics.mouseY();
-		((GuiGraphicsAccessor) this.graphics).setMouseX(mouseX);
-		((GuiGraphicsAccessor) this.graphics).setMouseY(mouseY);
+		// FIXME ASDFASDF change component bounds
+		ScreenRectangle oldRectangle = component.getRectangle();
+		component.setRectangle(oldRectangle.width(), oldRectangle.height(),
+				oldRectangle.left() + (int)this.scissorStack.scrollX,
+				oldRectangle.top() + (int)this.scissorStack.scrollY);
+
 		component.extractRenderState(this.graphics);
-//		if (log) System.out.println(">  " + this.graphics.containsPointInScissor(mouseX, mouseY) + " " + mouseY + " " + rect.get());
-		((GuiGraphicsAccessor) this.graphics).setMouseX(priorMouseX);
-		((GuiGraphicsAccessor) this.graphics).setMouseY(priorMouseY);
+		component.setRectangle(oldRectangle.width(), oldRectangle.height(), oldRectangle.left(), oldRectangle.top());
 
 		if (rect.isPresent()) {
 			this.graphics.disableScissor();
