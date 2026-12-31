@@ -473,7 +473,7 @@ public class PoseCanvas implements Canvas, ModernCanvas {
 		((GuiGraphicsAccessor) this.graphics).setMouseX(mouseX);
 		((GuiGraphicsAccessor) this.graphics).setMouseY(mouseY);
 		component.extractRenderState(this.graphics);
-//		if (log) System.out.println(">  " + this.graphics.containsPointInScissor(mouseX, mouseY));
+//		if (log) System.out.println(">  " + this.graphics.containsPointInScissor(mouseX, mouseY) + " " + mouseY + " " + rect.get());
 		((GuiGraphicsAccessor) this.graphics).setMouseX(priorMouseX);
 		((GuiGraphicsAccessor) this.graphics).setMouseY(priorMouseY);
 
