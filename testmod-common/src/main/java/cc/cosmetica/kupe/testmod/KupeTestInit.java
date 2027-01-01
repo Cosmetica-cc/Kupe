@@ -28,6 +28,7 @@ public final class KupeTestInit {
 		Screens.registerScreen(NestedScrollTestScreen.ID, new NestedScrollTestScreen());
 		Screens.registerScreen(OversizeAndMaxHeightTestCase.ID, OversizeAndMaxHeightTestCase::new);
 		Screens.registerScreen(ScrollTestScreen.ID, new ScrollTestScreen());
+		Screens.registerScreen(ScrollThenButton264Screen.ID, new ScrollThenButton264Screen());
 		Screens.registerScreen(StateTestScreen.ID, new StateTestScreen());
 		Screens.registerScreen(TextBoxTestScreen.ID, TextBoxTestScreen::new);
 		Screens.registerScreen(TextWrapTextboxSizingTest.ID, new TextWrapTextboxSizingTest());

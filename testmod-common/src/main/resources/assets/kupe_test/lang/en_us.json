@@ -10,6 +10,7 @@
   "screens.kupe_test.root": "Select a Test",
   "screens.kupe_test.screen": "Kupe Test Screen",
   "screens.kupe_test.scroll": "Scrollable Div Test",
+  "screens.kupe_test.scroll_then_button": "Scroll then Button",
   "screens.kupe_test.text_align_inheritance": "Text Align Inheritance",
   "screens.kupe_test.text_box_test": "Textbox Test",
   "screens.kupe_test.text_wrapping": "Text Wrap Label Sizing Test",

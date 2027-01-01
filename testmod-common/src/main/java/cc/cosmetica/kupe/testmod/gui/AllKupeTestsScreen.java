@@ -47,7 +47,8 @@ public class AllKupeTestsScreen extends Screen {
 				new Button(NestedScrollTestScreen.ID.translationKey("screens"), () -> Screens.setScreen(NestedScrollTestScreen.ID)),
 				new Button(TextBoxTestScreen.ID.translationKey("screens"), () -> Screens.setScreen(TextBoxTestScreen.ID)),
 				new Button(TransparencyTestScreen.ID.translationKey("screens"), () -> Screens.setScreen(TransparencyTestScreen.ID)),
-				new Button(ImageListTestScreen.ID.translationKey("screens"), () -> Screens.setScreen(ImageListTestScreen.ID))
+				new Button(ImageListTestScreen.ID.translationKey("screens"), () -> Screens.setScreen(ImageListTestScreen.ID)),
+				new Button(ScrollThenButton264Screen.ID.translationKey("screens"), () -> Screens.setScreen(ScrollThenButton264Screen.ID))
 		};
 	}
 
