@@ -225,7 +225,24 @@ public class PoseCanvas implements Canvas, ModernCanvas {
 		this.scissorStack = new ScissorStack(this.scissorStack); // push
 	}
 
+	public void popTranslation() {
+		if (this.scissorStack.hasActiveTranslation) {
+			if (this.scissorStack.prevNode == null) {
+				this.scissorStack.scrollX = 0;
+				this.scissorStack.scrollY = 0;
+			} else {
+				this.scissorStack.scrollX = this.scissorStack.prevNode.scrollX;
+				this.scissorStack.scrollY = this.scissorStack.prevNode.scrollY;
+			}
+		}
+
+		this.scissorStack.hasActiveTranslation = false;
+	}
+
 	public void popScissor() {
+		// To deal with anything that affects scroll in decoration
+		this.popTranslation();
+
 		Region oldRegion = this.getScissor().orElse(null);
 		this.scissorStack = this.scissorStack.prevNode; // pop
 		Region newRegion = this.getScissor().orElse(null);
