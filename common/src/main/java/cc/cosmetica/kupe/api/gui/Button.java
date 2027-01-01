@@ -29,6 +29,7 @@ import cc.cosmetica.kupe.impl.MinecraftBuiltinComponent;
 import net.minecraft.client.gui.components.AbstractWidget;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.OptionalInt;
 
 /**
@@ -40,7 +41,7 @@ public class Button extends MinecraftBuiltinComponent implements Input {
 	 * @param text the text to provide.
 	 */
 	public Button(Text text, Runnable onClicked) {
-		this.text = text;
+		this.text = Objects.requireNonNull(text, "Text cannot be null for button");
 		this.onClicked = onClicked;
 	}
 
