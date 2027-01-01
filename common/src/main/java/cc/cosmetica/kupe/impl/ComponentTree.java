@@ -60,8 +60,7 @@ class ComponentTree {
 	 * Rebuild the whole tree. This is called when a screen is re-initialised (e.g. come back from a child screen).
 	 */
 	public void rebuildAll() {
-		// rebuild node
-		this.root.rebuildFromThis();
+		this.rebuildNode(this.root);
 	}
 
 	/**
@@ -85,13 +84,30 @@ class ComponentTree {
 
 			// if the node needs to be rebuilt, destroy its children and rebuild the node
 			if (toRebuild.contains(node.element)) {
-				// rebuild node and children
-				node.rebuildFromThis();
+				this.rebuildNode(node);
 			}
 			// otherwise check its children to see if they need rebuilding
 			else for (Node child : node.children) {
 				nodes.push(child);
 			}
+		}
+	}
+
+	private void rebuildNode(Node node) {
+		// Rebuild replaces all descendants, but the rebuilt node itself survives.
+		for (Node parent = this.debugParent; parent != null; parent = parent.parent) {
+			if (parent == node) {
+				if (this.debugParent != node) {
+					this.debugParent = node;
+					this.debugIndex = 0;
+				}
+				break;
+			}
+		}
+
+		node.rebuildFromThis();
+		if (this.debugParent == node && this.debugIndex >= node.children.size()) {
+			this.debugIndex = 0;
 		}
 	}
 
@@ -518,7 +534,7 @@ class ComponentTree {
 			}
 			return true;
 		case GLFW.GLFW_KEY_3: // Previous
-			if (this.debugParent != null) {
+			if (this.debugParent != null && !this.debugParent.children.isEmpty()) {
 				if (--this.debugIndex < 0) {
 					this.debugIndex = this.debugParent.children.size() - 1;
 				}
